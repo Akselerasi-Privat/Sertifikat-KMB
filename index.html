@@ -66,7 +66,7 @@
       align-items: center;
     }
 
-    button, .file-label {
+    button {
       border: 0;
       border-radius: 8px;
       padding: 10px 18px;
@@ -82,7 +82,7 @@
       gap: 6px;
     }
 
-    button:hover, .file-label:hover {
+    button:hover {
       background: var(--sima-blue-dark);
       transform: translateY(-1px);
       box-shadow: 0 4px 12px rgba(27, 86, 167, 0.3);
@@ -99,7 +99,85 @@
       border-color: var(--sima-blue);
     }
 
+    .file-label {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 18px;
+      background: #ffffff;
+      color: var(--sima-blue-dark);
+      border: 1px solid #cbd5e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .file-label:hover {
+      background: #f8fafc;
+      border-color: var(--sima-blue);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(27, 86, 167, 0.15);
+    }
+
+    .logo-locked-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: #eff6ff;
+      color: var(--sima-blue-dark);
+      border: 1px solid #bfdbfe;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .logo-locked-badge button {
+      padding: 3px 8px;
+      font-size: 11px;
+      background: transparent;
+      color: var(--sima-blue);
+      border: 1px solid #93c5fd;
+      border-radius: 5px;
+      margin-left: 4px;
+    }
+
+    .logo-locked-badge button:hover {
+      background: var(--sima-blue);
+      color: #ffffff;
+      transform: none;
+      box-shadow: none;
+    }
+
     input[type="file"] { display: none; }
+
+    /* Toast Notifikasi Status */
+    .status-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--sima-blue-dark);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(11, 36, 71, 0.25);
+      z-index: 10000;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .status-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
 
     /* ==========================================================================
        3. LEMBAR SERTIFIKAT (A4 LANDSCAPE)
@@ -129,9 +207,8 @@
     }
 
     /* ==========================================================================
-       4. ORNAMEN LATAR BELAKANG DENGAN WATERMARK LOGO SAMA DENGAN ATAS
+       4. ORNAMEN LATAR BELAKANG DENGAN WATERMARK LOGO PERMANEN
        ========================================================================== */
-    /* Container Watermark Latar Belakang (Mengikuti Logo yang Diunggah) */
     .bg-watermark {
       position: absolute;
       top: 52%;
@@ -263,19 +340,22 @@
       position: relative;
     }
 
+    /* Container Logo Permanen (Dikunci agar tidak bisa dihapus/diganti user) */
     .logo-container {
-      width: 20mm;
-      height: 20mm;
+      width: 21mm;
+      height: 21mm;
       margin-bottom: 1.5mm;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
+      user-select: none;
+      pointer-events: none;
     }
 
-    .logo-container img {
-      max-width: 100%;
-      max-height: 100%;
+    .logo-container svg, .logo-container img {
+      width: 100%;
+      height: 100%;
       object-fit: contain;
     }
 
@@ -390,7 +470,7 @@
     }
 
     .recipient:empty:before {
-      content: "";
+      content: "Nama Lengkap Peserta Didik";
       color: #cbd5e1;
       font-size: 18pt;
       font-style: italic;
@@ -504,7 +584,7 @@
     }
 
     .name:empty:before {
-      content: "";
+      content: "Nama Lengkap & Gelar";
       color: #94a3b8;
       font-style: italic;
       font-weight: 400;
@@ -633,6 +713,13 @@
         page-break-inside: avoid;
       }
 
+      /* Sembunyikan teks placeholder saat dicetak jika kosong */
+      .recipient:empty:before,
+      .program span:empty:before,
+      .name:empty:before {
+        content: "";
+      }
+
       * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
@@ -645,16 +732,23 @@
   <!-- TOOLBAR UTAMA -->
   <div class="toolbar">
     <div class="toolbar-info">
-      <strong>Template Sertifikat SIMA (Dapat Disesuaikan Semua Jenjang)</strong><br>
-      Klik teks langsung untuk mengedit. Watermark latar belakang otomatis terhubung dengan logo yang diunggah.
+      <strong>Template Sertifikat Resmi SIMA</strong><br>
+      Klik langsung pada teks (Nama Siswa, Kegiatan, Tanggal, &amp; Nama Tutor) untuk mengisi data sertifikat.
     </div>
     <div class="actions">
-      <!-- Tombol Unggah Logo -->
-      <label class="file-label secondary" title="Unggah logo sekolah Anda (PNG/JPG)">
-        📷 Ganti Logo
-        <input type="file" id="logoInput" accept="image/*" onchange="handleLogoUpload(event)">
+      <!-- Tombol Unggah Logo Sekali Pasang (Otomatis Terkunci Permanen Setelah Diunggah) -->
+      <label class="file-label" id="uploadLogoWrapper" title="Unggah file logo resolusi tinggi (PNG/JPG) untuk dikunci permanen">
+        📷 Unggah Logo Permanen
+        <input type="file" id="logoInput" accept="image/png, image/jpeg, image/webp, image/svg+xml" onchange="handlePermanentLogoUpload(event)">
       </label>
-      <button class="secondary" onclick="openResetModal()">Reset Template</button>
+
+      <!-- Badge Status Saat Logo Permanen Sudah Terpasang -->
+      <div class="logo-locked-badge" id="lockedLogoBadge" style="display: none;">
+        🔒 Logo Permanen Terpasang
+        <button type="button" onclick="openUnlockLogoModal()" title="Buka kunci jika admin perlu mengganti logo">Ubah</button>
+      </div>
+
+      <button class="secondary" onclick="openResetModal()">Reset Teks</button>
       <button onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
     </div>
   </div>
@@ -666,20 +760,8 @@
       <!-- Pola Halus Latar Belakang -->
       <div class="bg-pattern"></div>
       
-      <!-- WATERMARK LATAR BELAKANG (OTOMATIS BERUBAH SAAT GANTI LOGO) -->
-      <div class="bg-watermark">
-        <!-- Default Watermark Logo SIMA Presisi -->
-        <svg id="defaultWatermarkSvg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="35" y="35" width="130" height="130" rx="14" stroke="#1b56a7" stroke-width="10" fill="none"/>
-          <rect x="35" y="35" width="130" height="130" rx="14" stroke="#1b56a7" stroke-width="10" fill="none" transform="rotate(45 100 100)"/>
-          <path d="M 68 136 V 96 A 32 32 0 0 1 132 96 V 136 Z" fill="#1b56a7"/>
-          <circle cx="100" cy="80" r="14" fill="#ffffff"/>
-          <ellipse cx="100" cy="82" rx="22" ry="5.5" fill="none" stroke="#1b56a7" stroke-width="3" transform="rotate(-15 100 82)"/>
-          <path d="M 66 126 C 80 120, 95 125, 100 130 C 105 125, 120 120, 134 126 L 134 140 C 120 134, 105 138, 100 143 C 95 138, 80 134, 66 140 Z" fill="#1b56a7"/>
-        </svg>
-        <!-- Custom Watermark Image saat user mengunggah file logo -->
-        <img id="customWatermarkImg" style="display:none;" alt="Watermark Logo">
-      </div>
+      <!-- WATERMARK LATAR BELAKANG PERMANEN (Diisi Otomatis oleh Script dari Konstanta Logo Permanen) -->
+      <div class="bg-watermark" id="permanentWatermarkBox"></div>
 
       <!-- Pita Atas dengan Teks yang BISA DIEDIT (Misal: SD SIMA, SMP SIMA, SMA SIMA) -->
       <div class="top-ribbon">
@@ -699,7 +781,7 @@
         </svg>
       </div>
       <div class="corner tr">
-        <svg viewBox="0 0 100 100"><use href="#goldGrad"/><path d="M0 0 v38 h7 v-31 h31 v-7 Z M14 14 v20 h5 v-15 h15 v-5 Z M42 0 h6 v7 h-6 Z M0 42 h7 v6 h-7 Z" fill="url(#goldGrad)"/><circle cx="28" cy="28" r="3" fill="#c59b27"/></svg>
+        <svg viewBox="0 0 100 100"><path d="M0 0 v38 h7 v-31 h31 v-7 Z M14 14 v20 h5 v-15 h15 v-5 Z M42 0 h6 v7 h-6 Z M0 42 h7 v6 h-7 Z" fill="url(#goldGrad)"/><circle cx="28" cy="28" r="3" fill="#c59b27"/></svg>
       </div>
       <div class="corner bl">
         <svg viewBox="0 0 100 100"><path d="M0 0 v38 h7 v-31 h31 v-7 Z M14 14 v20 h5 v-15 h15 v-5 Z M42 0 h6 v7 h-6 Z M0 42 h7 v6 h-7 Z" fill="url(#goldGrad)"/><circle cx="28" cy="28" r="3" fill="#c59b27"/></svg>
@@ -724,36 +806,10 @@
       
       <div class="inner-frame"></div>
 
-      <!-- HEADER LOGO & NAMA SEKOLAH -->
+      <!-- HEADER LOGO PERMANEN & NAMA SEKOLAH -->
       <div class="header-area">
-        <div class="logo-container" id="logoContainer" title="Klik tombol 'Ganti Logo' di atas untuk mengganti logo">
-          <!-- Logo Vektor Default SIMA -->
-          <svg id="defaultLogoSvg" width="75" height="75" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="simaBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#2563eb"/>
-                <stop offset="100%" stop-color="#1d4ed8"/>
-              </linearGradient>
-            </defs>
-            <!-- Bintang 8 Outer Frame -->
-            <rect x="35" y="35" width="130" height="130" rx="14" stroke="#1b56a7" stroke-width="11" fill="none"/>
-            <rect x="35" y="35" width="130" height="130" rx="14" stroke="#1b56a7" stroke-width="11" fill="none" transform="rotate(45 100 100)"/>
-            
-            <!-- Kubah / Arch -->
-            <path d="M 68 136 V 96 A 32 32 0 0 1 132 96 V 136 Z" fill="url(#simaBlueGrad)"/>
-            
-            <!-- Planet & Cincin -->
-            <circle cx="100" cy="80" r="14" fill="#ffffff"/>
-            <ellipse cx="100" cy="82" rx="22" ry="5.5" fill="none" stroke="#1b56a7" stroke-width="3.5" transform="rotate(-15 100 82)"/>
-            
-            <!-- Kitab Terbuka -->
-            <path d="M 66 126 C 80 120, 95 125, 100 130 C 105 125, 120 120, 134 126 L 134 140 C 120 134, 105 138, 100 143 C 95 138, 80 134, 66 140 Z" fill="#1d4ed8"/>
-            <path d="M 68 123 C 82 117, 95 121, 100 126 C 105 121, 118 117, 132 123 L 132 135 C 118 129, 105 133, 100 138 C 95 133, 82 129, 68 135 Z" fill="#3b82f6"/>
-            <line x1="100" y1="126" x2="100" y2="138" stroke="#ffffff" stroke-width="2.5"/>
-          </svg>
-          <!-- Gambar Logo Unggahan Pengguna -->
-          <img id="customLogoImg" style="display:none;" alt="Logo Sekolah">
-        </div>
+        <!-- Container Logo Permanen (Diisi Otomatis oleh Script dari Konstanta Logo Permanen) -->
+        <div class="logo-container" id="permanentLogoBox"></div>
 
         <!-- Nama Sekolah (Bisa Diedit) -->
         <div class="school" contenteditable="true">SEKOLAH ISLAM MUHAMMAD AL-FATIH</div>
@@ -787,7 +843,7 @@
       
       <div class="period" contenteditable="true">Tahun Ajaran 2026/2027</div>
 
-      <!-- Tanggal Dipindahkan ke Atas Area Tanda Tangan (Terpisah dan Bebas Halangan) -->
+      <!-- Tanggal -->
       <div class="date" contenteditable="true">Pontianak, __________________ 2027</div>
 
       <!-- TANDA TANGAN & MEDALI SEGEL RESMI -->
@@ -830,38 +886,269 @@
 
   <!-- PETUNJUK PENGGUNAAN -->
   <p class="help">
-    <strong>💡 Petunjuk Penggunaan:</strong><br>
-    • <strong>Pita Atas &amp; Semua Teks</strong> dapat diklik langsung untuk diganti (misal mengubah <code>SMP SIMA</code> menjadi <code>SD SIMA</code> atau <code>SMA SIMA</code>).<br>
-    • Klik <strong>"📷 Ganti Logo"</strong> untuk mengunggah logo sekolah baru. Logo di bagian atas dan **watermark latar belakang akan otomatis berubah mengikuti logo yang diunggah**.<br>
-    • Saat menyimpan PDF: Pilih <strong>Cetak / Simpan PDF</strong> &gt; orientasi <strong>Landscape</strong> &gt; centang <strong>Grafik Latar Belakang (Background Graphics)</strong> agar warna emas dan ornamen ikut tercetak dengan sempurna.
+    <strong>💡 Petunjuk Penggunaan untuk Tutor / Pembina:</strong><br>
+    • <strong>Logo Permanen (Sekali Unggah):</strong> Jika logo belum diunggah, silakan unggah file logo asli (PNG/JPG resolusi tinggi) satu kali. Setelah diunggah, logo otomatis tersimpan permanen, terkunci agar tidak berubah, dan langsung tampil setiap kali tautan dibuka.<br>
+    • <strong>Semua Teks</strong> (Jenjang di Pita Atas seperti <code>SMP SIMA</code> / <code>SD SIMA</code>, Nama Peserta Didik, Nama Kegiatan, Tanggal, dan Nama Tutor) dapat diklik langsung untuk diubah.<br>
+    • Saat menyimpan PDF: Klik <strong>Cetak / Simpan PDF</strong> &gt; pilih orientasi <strong>Landscape</strong> &gt; centang <strong>Grafik Latar Belakang (Background Graphics)</strong> agar warna emas dan watermark tercetak sempurna.
   </p>
 
-  <!-- MODAL KONFIRMASI RESET -->
+  <!-- MODAL KONFIRMASI RESET TEKS -->
   <div class="modal-overlay" id="resetModal">
     <div class="modal-box">
-      <h3>Kembalikan ke Template Awal?</h3>
-      <p>Semua teks yang telah Anda ubah dan logo yang diunggah akan dikembalikan ke setelan awal SMP SIMA.</p>
+      <h3>Kembalikan Teks ke Setelan Awal?</h3>
+      <p>Semua isian teks yang telah Anda ketik akan dikosongkan dan dikembalikan ke format awal SMP SIMA. <strong>Logo permanen tidak akan terhapus.</strong></p>
       <div class="modal-btns">
         <button class="secondary" onclick="closeResetModal()">Batal</button>
-        <button onclick="confirmReset()">Ya, Reset</button>
+        <button onclick="confirmReset()">Ya, Reset Teks</button>
       </div>
     </div>
   </div>
 
-  <script>
-    // Fungsi Manajemen Modal Konfirmasi Reset
-    function openResetModal() {
+  <!-- MODAL KONFIRMASI BUKA KUNCI LOGO (KHUSUS ADMIN) -->
+  <div class="modal-overlay" id="unlockLogoModal">
+    <div class="modal-box">
+      <h3>Ganti Logo Permanen?</h3>
+      <p>Logo saat ini sudah dikunci secara permanen untuk semua pengguna tautan ini. Apakah Anda yakin ingin menggantinya dengan file logo baru?</p>
+      <div class="modal-btns">
+        <button class="secondary" onclick="closeUnlockLogoModal()">Batal</button>
+        <button onclick="confirmUnlockLogo()">Ya, Pilih Logo Baru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFIKASI -->
+  <div class="status-toast" id="statusToast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /**
+     * =========================================================================
+     * KONFIGURASI LOGO BAWAAN (FALLBACK SEBELUM ADMIN MENGUNGGAH FILE LOGO)
+     * =========================================================================
+     */
+    const DEFAULT_LOGO_SVG = `
+      <svg viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <mask id="weaveMask">
+            <rect width="240" height="240" fill="white"/>
+            <rect x="85" y="34" width="26" height="16" fill="black" transform="rotate(-45 98 42)"/>
+            <rect x="130" y="190" width="26" height="16" fill="black" transform="rotate(-45 143 198)"/>
+            <rect x="34" y="130" width="16" height="26" fill="black" transform="rotate(-45 42 143)"/>
+            <rect x="190" y="85" width="16" height="26" fill="black" transform="rotate(-45 198 98)"/>
+          </mask>
+        </defs>
+        <rect x="52" y="52" width="136" height="136" rx="10" stroke="#2861a9" stroke-width="13" fill="none"/>
+        <g mask="url(#weaveMask)">
+          <rect x="52" y="52" width="136" height="136" rx="10" stroke="#2861a9" stroke-width="13" fill="none" transform="rotate(45 120 120)"/>
+        </g>
+        <path d="M 136 52 H 178 A 10 10 0 0 1 188 62 V 92" stroke="#2861a9" stroke-width="13" stroke-linecap="butt" fill="none"/>
+        <path d="M 104 188 H 62 A 10 10 0 0 1 52 178 V 148" stroke="#2861a9" stroke-width="13" stroke-linecap="butt" fill="none"/>
+        <path d="M 52 104 V 62 A 10 10 0 0 1 62 52 H 92" stroke="#2861a9" stroke-width="13" stroke-linecap="butt" fill="none"/>
+        <path d="M 188 136 V 178 A 10 10 0 0 1 178 188 H 148" stroke="#2861a9" stroke-width="13" stroke-linecap="butt" fill="none"/>
+        <path d="M 85 121 V 105 A 35 35 0 0 1 155 105 V 121 Q 137 122 120 130 Q 103 122 85 121 Z" fill="#4298ce"/>
+        <circle cx="120" cy="102" r="15.5" fill="#ffffff"/>
+        <path d="M 101 111 C 110 117, 130 113, 141 99 C 132 109, 114 113, 101 111 Z" fill="#ffffff"/>
+        <path d="M 100 110.5 Q 121 115.5 141.5 99.5" stroke="#4298ce" stroke-width="2.2" fill="none"/>
+        <path d="M 101 111.5 Q 122 117.5 141 100" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+        <path d="M 85 126 Q 103 127 120 136 Q 137 127 155 126 V 148 Q 137 149 120 158 Q 103 149 85 148 Z" fill="#2861a9"/>
+        <path d="M 85 153 Q 103 154 120 163 Q 137 154 155 153 V 157.5 Q 137 158.5 120 167.5 Q 103 158.5 85 157.5 Z" fill="#2861a9"/>
+      </svg>
+    `;
+
+    let db = null;
+    let currentUser = null;
+    let logoDocRef = null;
+
+    // Helper Notifikasi Toast
+    function showToast(message) {
+      const toast = document.getElementById('statusToast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3500);
+    }
+
+    // Render Logo ke Header Atas & Watermark Latar Belakang
+    function renderLogo(imageDataUrl) {
+      const logoBox = document.getElementById('permanentLogoBox');
+      const watermarkBox = document.getElementById('permanentWatermarkBox');
+      const uploadWrapper = document.getElementById('uploadLogoWrapper');
+      const lockedBadge = document.getElementById('lockedLogoBadge');
+
+      if (imageDataUrl && imageDataUrl.trim() !== "") {
+        const imgTag = `<img src="${imageDataUrl}" alt="Logo Resmi SIMA" draggable="false">`;
+        logoBox.innerHTML = imgTag;
+        watermarkBox.innerHTML = imgTag;
+
+        // Kunci UI unggah logo karena logo permanen sudah terpasang
+        uploadWrapper.style.display = 'none';
+        lockedBadge.style.display = 'inline-flex';
+      } else {
+        logoBox.innerHTML = DEFAULT_LOGO_SVG;
+        watermarkBox.innerHTML = DEFAULT_LOGO_SVG;
+
+        // Tampilkan tombol unggah jika belum ada logo permanen yang diunggah
+        uploadWrapper.style.display = 'inline-flex';
+        lockedBadge.style.display = 'none';
+      }
+    }
+
+    // Tampilkan logo bawaan terlebih dahulu sembari memuat data cloud
+    renderLogo(null);
+
+    // Inisialisasi Penyimpanan Cloud Permanen (Firestore)
+    async function initCloudLogoStorage() {
+      try {
+        if (typeof __firebase_config === 'undefined') return;
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Autentikasi terlebih dahulu sebelum membaca/menulis data
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) return;
+
+        // RULE 1: Gunakan path publik standar /artifacts/{appId}/public/data/{collectionName}
+        logoDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'certificate_config', 'permanent_logo');
+
+        // Dengarkan perubahan secara real-time sehingga setiap kali link dibuka, logo langsung tampil
+        onSnapshot(
+          logoDocRef,
+          (snapshot) => {
+            if (snapshot.exists()) {
+              const data = snapshot.data();
+              if (data && data.logoDataUrl) {
+                renderLogo(data.logoDataUrl);
+              }
+            }
+          },
+          (error) => {
+            console.error("Gagal memuat logo permanen:", error);
+          }
+        );
+      } catch (err) {
+        console.error("Kesalahan inisialisasi penyimpanan logo:", err);
+      }
+    }
+
+    initCloudLogoStorage();
+
+    // Proses Kompresi Resolusi Tinggi (Max 800px PNG Tajam) agar tidak pecah saat dicetak & muat di database
+    function processHighResLogo(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function (event) {
+          const img = new Image();
+          img.onload = function () {
+            const MAX_SIZE = 800; // Resolusi 800x800px sangat tajam untuk ukuran logo 21mm di cetak A4 (300+ DPI)
+            let width = img.width;
+            let height = img.height;
+
+            if (width > MAX_SIZE || height > MAX_SIZE) {
+              if (width > height) {
+                height = Math.round((height * MAX_SIZE) / width);
+                width = MAX_SIZE;
+              } else {
+                width = Math.round((width * MAX_SIZE) / height);
+                height = MAX_SIZE;
+              }
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, width, height);
+
+            // Gunakan PNG transparan jika ukuran < 750KB, jika terlalu besar gunakan WebP kualitas tinggi
+            let dataUrl = canvas.toDataURL('image/png');
+            if (dataUrl.length > 750000) {
+              dataUrl = canvas.toDataURL('image/webp', 0.92);
+            }
+            resolve(dataUrl);
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Handler Upload Logo Permanen
+    window.handlePermanentLogoUpload = async function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      try {
+        showToast("⏳ Memproses & mengunci logo resolusi tinggi...");
+        const highResDataUrl = await processHighResLogo(file);
+
+        // Tampilkan langsung di layar dan kunci tombol unggah
+        renderLogo(highResDataUrl);
+
+        // Simpan permanen ke cloud agar muncul setiap kali tautan dibuka oleh siapa pun
+        if (db && currentUser && logoDocRef) {
+          await setDoc(logoDocRef, {
+            logoDataUrl: highResDataUrl,
+            updatedAt: new Date().toISOString(),
+            uploadedBy: currentUser.uid
+          });
+          showToast("✅ Logo berhasil disimpan permanen & dikunci!");
+        } else {
+          showToast("✅ Logo terpasang di sesi ini.");
+        }
+      } catch (error) {
+        console.error("Gagal mengunggah logo:", error);
+        showToast("❌ Gagal memproses gambar. Pastikan format PNG/JPG valid.");
+      } finally {
+        event.target.value = '';
+      }
+    };
+
+    // Manajemen Modal Konfirmasi Ganti Logo Permanen
+    window.openUnlockLogoModal = function () {
+      document.getElementById('unlockLogoModal').classList.add('active');
+    };
+
+    window.closeUnlockLogoModal = function () {
+      document.getElementById('unlockLogoModal').classList.remove('active');
+    };
+
+    window.confirmUnlockLogo = function () {
+      closeUnlockLogoModal();
+      document.getElementById('logoInput').click();
+    };
+
+    // Fungsi Manajemen Modal Konfirmasi Reset Teks
+    window.openResetModal = function () {
       document.getElementById('resetModal').classList.add('active');
-    }
+    };
 
-    function closeResetModal() {
+    window.closeResetModal = function () {
       document.getElementById('resetModal').classList.remove('active');
-    }
+    };
 
-    function confirmReset() {
-      // Reset Teks Pita & Header
+    window.confirmReset = function () {
       document.querySelector('.top-ribbon-text').textContent = '✦ SMP SIMA ✦';
-      document.querySelector('.school').textContent = 'SEKOLAH ISLAM MUHAMMAD FATIH';
+      document.querySelector('.school').textContent = 'SEKOLAH ISLAM MUHAMMAD AL-FATIH';
       document.querySelector('.sub').textContent = 'SMP SIMA';
       document.querySelector('.subtitle').textContent = 'Apresiasi Partisipasi & Pengembangan Potensi';
       document.querySelector('.recipient').textContent = '';
@@ -874,43 +1161,8 @@
       
       document.querySelector('.date').textContent = 'Pontianak, __________________ 2027';
 
-      // Reset Logo Atas & Watermark Latar ke Default SVG
-      document.getElementById('defaultLogoSvg').style.display = 'block';
-      document.getElementById('customLogoImg').style.display = 'none';
-      document.getElementById('customLogoImg').src = '';
-
-      document.getElementById('defaultWatermarkSvg').style.display = 'block';
-      document.getElementById('customWatermarkImg').style.display = 'none';
-      document.getElementById('customWatermarkImg').src = '';
-
-      document.getElementById('logoInput').value = '';
-
       closeResetModal();
-    }
-
-    // Fungsi Upload Logo (Satu Kali Upload Mengubah Logo Atas AND Watermark Latar Belakang)
-    function handleLogoUpload(event) {
-      const file = event.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          const imageSrc = e.target.result;
-          
-          // 1. Update Logo Atas Header
-          document.getElementById('defaultLogoSvg').style.display = 'none';
-          const customLogo = document.getElementById('customLogoImg');
-          customLogo.src = imageSrc;
-          customLogo.style.display = 'block';
-
-          // 2. Update Watermark Latar Belakang Otomatis
-          document.getElementById('defaultWatermarkSvg').style.display = 'none';
-          const customWm = document.getElementById('customWatermarkImg');
-          customWm.src = imageSrc;
-          customWm.style.display = 'block';
-        };
-        reader.readAsDataURL(file);
-      }
-    }
+    };
   </script>
 </body>
 </html>
