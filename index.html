@@ -747,7 +747,7 @@
       </div>
 
       <!-- Tombol Simpan File HTML Mandiri (Untuk dibagikan ke semua tutor) -->
-      <button class="success" id="downloadPermanentBtn" style="display: none;" onclick="downloadPermanentHtml()" title="Unduh file HTML baru yang sudah mengunci logo ini di dalam kodenya agar permanen di semua perangkat">
+      <button class="success" id="downloadPermanentBtn" style="display: none;" onclick="downloadPermanentHtml()" title="Unduh file index.html baru yang sudah mengunci logo ini di dalam kodenya agar permanen di semua perangkat">
         💾 Unduh HTML Permanen
       </button>
 
@@ -884,7 +884,7 @@
   <p class="help">
     <strong>💡 Petunjuk Penggunaan untuk Tutor / Pembina:</strong><br>
     • <strong>Logo Permanen Tahan Refresh:</strong> Klik <strong>"📷 Unggah Logo Permanen"</strong> satu kali untuk memilih file logo SIMA asli (PNG/JPG). Logo otomatis diproses ke resolusi tinggi (anti-pecah) dan disimpan secara permanen sehingga <strong>tidak akan berubah saat halaman di-refresh</strong>.<br>
-    • <strong>Bagikan ke Semua Tutor:</strong> Setelah logo diunggah, klik tombol hijau <strong>"💾 Unduh HTML Permanen"</strong> untuk mendapatkan file HTML yang sudah menanamkan logo tersebut di dalam kodenya (siap di-upload ke link/hosting agar permanen di seluruh perangkat tutor).<br>
+    • <strong>Bagikan ke Semua Tutor:</strong> Setelah logo diunggah, klik tombol hijau <strong>"💾 Unduh HTML Permanen"</strong> di toolbar atas untuk mendapatkan file <code>index.html</code> baru yang sudah menanamkan logo tersebut di dalam kodenya (siap di-upload ke link/hosting agar permanen di seluruh perangkat tutor).<br>
     • Saat menyimpan PDF: Klik <strong>Cetak / Simpan PDF</strong> &gt; pilih orientasi <strong>Landscape</strong> &gt; centang <strong>Grafik Latar Belakang (Background Graphics)</strong>.
   </p>
 
@@ -926,7 +926,7 @@
      * =========================================================================
      */
     const EMBEDDED_PERMANENT_LOGO = "";
-    const LOCAL_STORAGE_KEY = "sima_permanent_logo_dataurl_v2";
+    const LOCAL_STORAGE_KEY = "sima_permanent_logo_dataurl_v3";
 
     const DEFAULT_LOGO_SVG = `
       <svg viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -969,7 +969,7 @@
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => {
         toast.classList.remove('show');
-      }, 3500);
+      }, 3800);
     }
 
     function renderLogo(imageDataUrl, isAlreadyEmbedded = false) {
@@ -1071,7 +1071,7 @@
             let width = img.width;
             let height = img.height;
 
-            if (width > max_SIZE || height > MAX_SIZE) {
+            if (width > MAX_SIZE || height > MAX_SIZE) {
               if (width > height) {
                 height = Math.round((height * MAX_SIZE) / width);
                 width = MAX_SIZE;
@@ -1130,7 +1130,7 @@
           });
         }
 
-        showToast("✅ Logo berhasil dikunci permanen & tahan refresh!");
+        showToast("✅ Logo terkunci! Klik '💾 Unduh HTML Permanen' di toolbar atas.");
       } catch (error) {
         console.error("Gagal mengunggah logo:", error);
         showToast("❌ Gagal memproses gambar. Pastikan format PNG/JPG valid.");
@@ -1153,13 +1153,13 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'sertifikat-sima-permanen.html';
+      a.download = 'index.html';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      showToast("💾 File HTML permanen berhasil diunduh!");
+      showToast("💾 File index.html permanen berhasil diunduh!");
     };
 
     // Modal Konfirmasi Ganti Logo Permanen
