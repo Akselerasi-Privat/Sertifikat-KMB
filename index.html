@@ -64,6 +64,7 @@
       display: flex;
       gap: 10px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     button {
@@ -97,6 +98,16 @@
     button.secondary:hover {
       background: #f8fafc;
       border-color: var(--sima-blue);
+    }
+
+    button.success {
+      background: #0f766e;
+      color: #ffffff;
+    }
+
+    button.success:hover {
+      background: #115e59;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
     }
 
     .file-label {
@@ -230,7 +241,6 @@
       object-fit: contain;
     }
 
-    /* Pola Latar Belakang Fine Dots & Geometric Lines */
     .bg-pattern {
       position: absolute;
       inset: 0;
@@ -243,7 +253,6 @@
       z-index: -2;
     }
 
-    /* Bingkai Bertingkat & Corner Ornaments Mewah */
     .cert::before {
       content: "";
       position: absolute;
@@ -268,7 +277,6 @@
       z-index: -1;
     }
 
-    /* Hiasan Samping Kiri & Kanan */
     .side-ornament-left, .side-ornament-right {
       position: absolute;
       top: 50%;
@@ -281,7 +289,6 @@
     .side-ornament-left { left: 11mm; }
     .side-ornament-right { right: 11mm; transform: translateY(-50%) scaleX(-1); }
 
-    /* Corner Flourishes (Ornamen 4 Sudut Geometris) */
     .corner {
       position: absolute;
       width: 32mm;
@@ -300,7 +307,6 @@
     .corner.bl { bottom: 5mm; left: 5mm; transform: scaleY(-1); }
     .corner.br { bottom: 5mm; right: 5mm; transform: scale(-1); }
 
-    /* Pita Ornamen Atas yang Bisa Diedit Teksnya */
     .top-ribbon {
       position: absolute;
       top: 0;
@@ -340,7 +346,6 @@
       position: relative;
     }
 
-    /* Container Logo Permanen (Dikunci agar tidak bisa dihapus/diganti user) */
     .logo-container {
       width: 21mm;
       height: 21mm;
@@ -402,7 +407,6 @@
       letter-spacing: 2px;
     }
 
-    /* Judul Utama Sertifikat */
     h1 {
       margin: 0;
       color: var(--sima-blue-dark);
@@ -428,7 +432,6 @@
       outline: none;
     }
 
-    /* Penerima & Teks Pernyataan */
     .intro {
       margin-top: 4.5mm;
       font-family: 'Playfair Display', Georgia, serif;
@@ -437,7 +440,6 @@
       color: var(--text-muted);
     }
 
-    /* Wrapper Nama Penerima dengan Aksen Samping */
     .recipient-wrapper {
       display: flex;
       align-items: center;
@@ -526,7 +528,6 @@
       outline: none;
     }
 
-    /* Bagian Tanda Tangan & Tanggal & Medali Emboss */
     .bottom {
       width: 100%;
       margin-top: auto;
@@ -559,7 +560,6 @@
       position: relative;
     }
 
-    /* Medali Segel Kehormatan Emas (Official Badge Seal) di Tengah */
     .official-seal {
       position: absolute;
       left: 50%;
@@ -609,7 +609,6 @@
       z-index: 2;
     }
 
-    /* State Fokus Edit Teks */
     [contenteditable=true]:focus {
       background: rgba(197, 155, 39, 0.15);
       outline: 1.5px dashed var(--gold-primary);
@@ -629,7 +628,7 @@
     }
 
     /* ==========================================================================
-       6. MODAL KONFIRMASI RESET (TANPA ALERT/CONFIRM NATIVE)
+       6. MODAL KONFIRMASI
        ========================================================================== */
     .modal-overlay {
       position: fixed;
@@ -654,7 +653,7 @@
       background: white;
       padding: 24px 28px;
       border-radius: 12px;
-      max-width: 420px;
+      max-width: 430px;
       width: 90%;
       box-shadow: 0 20px 40px rgba(0,0,0,0.25);
       text-align: center;
@@ -695,7 +694,7 @@
         background: white;
       }
 
-      .toolbar, .help, .modal-overlay {
+      .toolbar, .help, .modal-overlay, .status-toast {
         display: none !important;
       }
 
@@ -713,7 +712,6 @@
         page-break-inside: avoid;
       }
 
-      /* Sembunyikan teks placeholder saat dicetak jika kosong */
       .recipient:empty:before,
       .program span:empty:before,
       .name:empty:before {
@@ -733,10 +731,10 @@
   <div class="toolbar">
     <div class="toolbar-info">
       <strong>Template Sertifikat Resmi SIMA</strong><br>
-      Klik langsung pada teks (Nama Siswa, Kegiatan, Tanggal, &amp; Nama Tutor) untuk mengisi data sertifikat.
+      Klik langsung pada teks untuk mengisi data sertifikat. Logo yang diunggah otomatis tersimpan permanen.
     </div>
     <div class="actions">
-      <!-- Tombol Unggah Logo Sekali Pasang (Otomatis Terkunci Permanen Setelah Diunggah) -->
+      <!-- Tombol Unggah Logo Sekali Pasang -->
       <label class="file-label" id="uploadLogoWrapper" title="Unggah file logo resolusi tinggi (PNG/JPG) untuk dikunci permanen">
         📷 Unggah Logo Permanen
         <input type="file" id="logoInput" accept="image/png, image/jpeg, image/webp, image/svg+xml" onchange="handlePermanentLogoUpload(event)">
@@ -747,6 +745,11 @@
         🔒 Logo Permanen Terpasang
         <button type="button" onclick="openUnlockLogoModal()" title="Buka kunci jika admin perlu mengganti logo">Ubah</button>
       </div>
+
+      <!-- Tombol Simpan File HTML Mandiri (Untuk dibagikan ke semua tutor) -->
+      <button class="success" id="downloadPermanentBtn" style="display: none;" onclick="downloadPermanentHtml()" title="Unduh file HTML baru yang sudah mengunci logo ini di dalam kodenya agar permanen di semua perangkat">
+        💾 Unduh HTML Permanen
+      </button>
 
       <button class="secondary" onclick="openResetModal()">Reset Teks</button>
       <button onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
@@ -760,15 +763,15 @@
       <!-- Pola Halus Latar Belakang -->
       <div class="bg-pattern"></div>
       
-      <!-- WATERMARK LATAR BELAKANG PERMANEN (Diisi Otomatis oleh Script dari Konstanta Logo Permanen) -->
+      <!-- WATERMARK LATAR BELAKANG PERMANEN -->
       <div class="bg-watermark" id="permanentWatermarkBox"></div>
 
-      <!-- Pita Atas dengan Teks yang BISA DIEDIT (Misal: SD SIMA, SMP SIMA, SMA SIMA) -->
+      <!-- Pita Atas dengan Teks yang BISA DIEDIT -->
       <div class="top-ribbon">
         <div class="top-ribbon-text" contenteditable="true">✦ SMP SIMA ✦</div>
       </div>
 
-      <!-- Corner Ornaments (Ornamen Sudut Emas Geometris Islami) -->
+      <!-- Corner Ornaments -->
       <div class="corner tl">
         <svg viewBox="0 0 100 100">
           <path d="M0 0 v38 h7 v-31 h31 v-7 Z M14 14 v20 h5 v-15 h15 v-5 Z M42 0 h6 v7 h-6 Z M0 42 h7 v6 h-7 Z" fill="url(#goldGrad)"/>
@@ -808,10 +811,8 @@
 
       <!-- HEADER LOGO PERMANEN & NAMA SEKOLAH -->
       <div class="header-area">
-        <!-- Container Logo Permanen (Diisi Otomatis oleh Script dari Konstanta Logo Permanen) -->
         <div class="logo-container" id="permanentLogoBox"></div>
 
-        <!-- Nama Sekolah (Bisa Diedit) -->
         <div class="school" contenteditable="true">SEKOLAH ISLAM MUHAMMAD AL-FATIH</div>
         <div class="sub" contenteditable="true">SMP SIMA</div>
       </div>
@@ -848,7 +849,6 @@
 
       <!-- TANDA TANGAN & MEDALI SEGEL RESMI -->
       <div class="bottom">
-        <!-- Tanda Tangan Kiri -->
         <div class="sign">
           <div class="role" contenteditable="true">Tutor / Pembina</div>
           <div class="space"></div>
@@ -856,13 +856,10 @@
           <div class="caption" contenteditable="true">Tutor KMB / Ekstrakurikuler</div>
         </div>
 
-        <!-- Segel Emas Medali Kehormatan di Tengah Bawah -->
         <div class="official-seal">
           <svg viewBox="0 0 100 100" width="100%" height="100%">
-            <!-- Ribbon Tails -->
             <path d="M30 70 L20 95 L35 88 L45 95 L40 70 Z" fill="#b8860b"/>
             <path d="M70 70 L60 95 L65 88 L80 95 L70 70 Z" fill="#996515"/>
-            <!-- Starburst Badge Outer -->
             <circle cx="50" cy="50" r="38" fill="url(#goldGrad)"/>
             <circle cx="50" cy="50" r="32" fill="#0b2447"/>
             <circle cx="50" cy="50" r="30" stroke="#e6ca65" stroke-width="1" fill="none"/>
@@ -872,7 +869,6 @@
           </svg>
         </div>
 
-        <!-- Tanda Tangan Kanan -->
         <div class="sign">
           <div class="role" contenteditable="true">Wakil Kepala Sekolah<br>Bidang Kesiswaan</div>
           <div class="space"></div>
@@ -887,9 +883,9 @@
   <!-- PETUNJUK PENGGUNAAN -->
   <p class="help">
     <strong>💡 Petunjuk Penggunaan untuk Tutor / Pembina:</strong><br>
-    • <strong>Logo Permanen (Sekali Unggah):</strong> Jika logo belum diunggah, silakan unggah file logo asli (PNG/JPG resolusi tinggi) satu kali. Setelah diunggah, logo otomatis tersimpan permanen, terkunci agar tidak berubah, dan langsung tampil setiap kali tautan dibuka.<br>
-    • <strong>Semua Teks</strong> (Jenjang di Pita Atas seperti <code>SMP SIMA</code> / <code>SD SIMA</code>, Nama Peserta Didik, Nama Kegiatan, Tanggal, dan Nama Tutor) dapat diklik langsung untuk diubah.<br>
-    • Saat menyimpan PDF: Klik <strong>Cetak / Simpan PDF</strong> &gt; pilih orientasi <strong>Landscape</strong> &gt; centang <strong>Grafik Latar Belakang (Background Graphics)</strong> agar warna emas dan watermark tercetak sempurna.
+    • <strong>Logo Permanen Tahan Refresh:</strong> Klik <strong>"📷 Unggah Logo Permanen"</strong> satu kali untuk memilih file logo SIMA asli (PNG/JPG). Logo otomatis diproses ke resolusi tinggi (anti-pecah) dan disimpan secara permanen sehingga <strong>tidak akan berubah saat halaman di-refresh</strong>.<br>
+    • <strong>Bagikan ke Semua Tutor:</strong> Setelah logo diunggah, klik tombol hijau <strong>"💾 Unduh HTML Permanen"</strong> untuk mendapatkan file HTML yang sudah menanamkan logo tersebut di dalam kodenya (siap di-upload ke link/hosting agar permanen di seluruh perangkat tutor).<br>
+    • Saat menyimpan PDF: Klik <strong>Cetak / Simpan PDF</strong> &gt; pilih orientasi <strong>Landscape</strong> &gt; centang <strong>Grafik Latar Belakang (Background Graphics)</strong>.
   </p>
 
   <!-- MODAL KONFIRMASI RESET TEKS -->
@@ -908,7 +904,7 @@
   <div class="modal-overlay" id="unlockLogoModal">
     <div class="modal-box">
       <h3>Ganti Logo Permanen?</h3>
-      <p>Logo saat ini sudah dikunci secara permanen untuk semua pengguna tautan ini. Apakah Anda yakin ingin menggantinya dengan file logo baru?</p>
+      <p>Logo saat ini sudah dikunci secara permanen. Apakah Anda yakin ingin menggantinya dengan file logo baru?</p>
       <div class="modal-btns">
         <button class="secondary" onclick="closeUnlockLogoModal()">Batal</button>
         <button onclick="confirmUnlockLogo()">Ya, Pilih Logo Baru</button>
@@ -926,9 +922,12 @@
 
     /**
      * =========================================================================
-     * KONFIGURASI LOGO BAWAAN (FALLBACK SEBELUM ADMIN MENGUNGGAH FILE LOGO)
+     * KONFIGURASI LOGO PERMANEN (TERTANAM OTOMATIS SAAT EKSPOR HTML PERMANEN)
      * =========================================================================
      */
+    const EMBEDDED_PERMANENT_LOGO = "";
+    const LOCAL_STORAGE_KEY = "sima_permanent_logo_dataurl_v2";
+
     const DEFAULT_LOGO_SVG = `
       <svg viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -961,8 +960,8 @@
     let db = null;
     let currentUser = null;
     let logoDocRef = null;
+    let activeLogoDataUrl = "";
 
-    // Helper Notifikasi Toast
     function showToast(message) {
       const toast = document.getElementById('statusToast');
       toast.textContent = message;
@@ -973,35 +972,48 @@
       }, 3500);
     }
 
-    // Render Logo ke Header Atas & Watermark Latar Belakang
-    function renderLogo(imageDataUrl) {
+    function renderLogo(imageDataUrl, isAlreadyEmbedded = false) {
       const logoBox = document.getElementById('permanentLogoBox');
       const watermarkBox = document.getElementById('permanentWatermarkBox');
       const uploadWrapper = document.getElementById('uploadLogoWrapper');
       const lockedBadge = document.getElementById('lockedLogoBadge');
+      const downloadBtn = document.getElementById('downloadPermanentBtn');
 
       if (imageDataUrl && imageDataUrl.trim() !== "") {
+        activeLogoDataUrl = imageDataUrl;
         const imgTag = `<img src="${imageDataUrl}" alt="Logo Resmi SIMA" draggable="false">`;
         logoBox.innerHTML = imgTag;
         watermarkBox.innerHTML = imgTag;
 
-        // Kunci UI unggah logo karena logo permanen sudah terpasang
         uploadWrapper.style.display = 'none';
         lockedBadge.style.display = 'inline-flex';
+        downloadBtn.style.display = isAlreadyEmbedded ? 'none' : 'inline-flex';
       } else {
+        activeLogoDataUrl = "";
         logoBox.innerHTML = DEFAULT_LOGO_SVG;
         watermarkBox.innerHTML = DEFAULT_LOGO_SVG;
 
-        // Tampilkan tombol unggah jika belum ada logo permanen yang diunggah
         uploadWrapper.style.display = 'inline-flex';
         lockedBadge.style.display = 'none';
+        downloadBtn.style.display = 'none';
       }
     }
 
-    // Tampilkan logo bawaan terlebih dahulu sembari memuat data cloud
-    renderLogo(null);
+    // 1. Cek prioritas tertinggi: Logo yang sudah tertanam permanen di file HTML
+    if (EMBEDDED_PERMANENT_LOGO && EMBEDDED_PERMANENT_LOGO.startsWith('data:image')) {
+      renderLogo(EMBEDDED_PERMANENT_LOGO, true);
+    } else {
+      // 2. Cek penyimpanan lokal browser (tahan refresh / F5)
+      let cachedLogo = null;
+      try {
+        cachedLogo = localStorage.getItem(LOCAL_STORAGE_KEY);
+      } catch (e) {
+        console.warn("LocalStorage tidak tersedia:", e);
+      }
+      renderLogo(cachedLogo, false);
+    }
 
-    // Inisialisasi Penyimpanan Cloud Permanen (Firestore)
+    // 3. Sinkronisasi penyimpanan cloud (Firestore) jika tersedia di lingkungan hosting
     async function initCloudLogoStorage() {
       try {
         if (typeof __firebase_config === 'undefined') return;
@@ -1012,7 +1024,6 @@
         const auth = getAuth(app);
         db = getFirestore(app);
 
-        // RULE 3: Autentikasi terlebih dahulu sebelum membaca/menulis data
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           const cred = await signInWithCustomToken(auth, __initial_auth_token);
           currentUser = cred.user;
@@ -1023,43 +1034,44 @@
 
         if (!currentUser) return;
 
-        // RULE 1: Gunakan path publik standar /artifacts/{appId}/public/data/{collectionName}
         logoDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'certificate_config', 'permanent_logo');
 
-        // Dengarkan perubahan secara real-time sehingga setiap kali link dibuka, logo langsung tampil
         onSnapshot(
           logoDocRef,
           (snapshot) => {
             if (snapshot.exists()) {
               const data = snapshot.data();
               if (data && data.logoDataUrl) {
-                renderLogo(data.logoDataUrl);
+                try {
+                  localStorage.setItem(LOCAL_STORAGE_KEY, data.logoDataUrl);
+                } catch (e) {}
+                renderLogo(data.logoDataUrl, false);
               }
             }
           },
           (error) => {
-            console.error("Gagal memuat logo permanen:", error);
+            console.warn("Firestore listener dilewati:", error);
           }
         );
       } catch (err) {
-        console.error("Kesalahan inisialisasi penyimpanan logo:", err);
+        console.warn("Mode penyimpanan lokal aktif:", err);
       }
     }
 
     initCloudLogoStorage();
 
-    // Proses Kompresi Resolusi Tinggi (Max 800px PNG Tajam) agar tidak pecah saat dicetak & muat di database
+    // Proses gambar menjadi resolusi tinggi (800x800px) agar tajam & anti-pecah saat dicetak
     function processHighResLogo(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = function (event) {
           const img = new Image();
           img.onload = function () {
-            const MAX_SIZE = 800; // Resolusi 800x800px sangat tajam untuk ukuran logo 21mm di cetak A4 (300+ DPI)
+            const MAX_SIZE = 800;
             let width = img.width;
             let height = img.height;
 
-            if (width > MAX_SIZE || height > MAX_SIZE) {
+            if (width > max_SIZE || height > MAX_SIZE) {
               if (width > height) {
                 height = Math.round((height * MAX_SIZE) / width);
                 width = MAX_SIZE;
@@ -1077,7 +1089,6 @@
             ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(img, 0, 0, width, height);
 
-            // Gunakan PNG transparan jika ukuran < 750KB, jika terlalu besar gunakan WebP kualitas tinggi
             let dataUrl = canvas.toDataURL('image/png');
             if (dataUrl.length > 750000) {
               dataUrl = canvas.toDataURL('image/webp', 0.92);
@@ -1101,20 +1112,25 @@
         showToast("⏳ Memproses & mengunci logo resolusi tinggi...");
         const highResDataUrl = await processHighResLogo(file);
 
-        // Tampilkan langsung di layar dan kunci tombol unggah
-        renderLogo(highResDataUrl);
+        // Simpan ke localStorage agar bertahan saat di-refresh
+        try {
+          localStorage.setItem(LOCAL_STORAGE_KEY, highResDataUrl);
+        } catch (err) {
+          console.warn("Gagal menyimpan ke localStorage:", err);
+        }
 
-        // Simpan permanen ke cloud agar muncul setiap kali tautan dibuka oleh siapa pun
+        renderLogo(highResDataUrl, false);
+
+        // Simpan juga ke Firestore jika aktif
         if (db && currentUser && logoDocRef) {
           await setDoc(logoDocRef, {
             logoDataUrl: highResDataUrl,
             updatedAt: new Date().toISOString(),
             uploadedBy: currentUser.uid
           });
-          showToast("✅ Logo berhasil disimpan permanen & dikunci!");
-        } else {
-          showToast("✅ Logo terpasang di sesi ini.");
         }
+
+        showToast("✅ Logo berhasil dikunci permanen & tahan refresh!");
       } catch (error) {
         console.error("Gagal mengunggah logo:", error);
         showToast("❌ Gagal memproses gambar. Pastikan format PNG/JPG valid.");
@@ -1123,7 +1139,30 @@
       }
     };
 
-    // Manajemen Modal Konfirmasi Ganti Logo Permanen
+    // Ekspor file HTML baru dengan logo tertanam mati di dalam kode (untuk semua perangkat tutor)
+    window.downloadPermanentHtml = function () {
+      if (!activeLogoDataUrl || !activeLogoDataUrl.startsWith('data:image')) return;
+
+      let fullHtml = "<!doctype html>\n" + document.documentElement.outerHTML;
+      fullHtml = fullHtml.replace(
+        /const EMBEDDED_PERMANENT_LOGO = ".*?";/,
+        `const EMBEDDED_PERMANENT_LOGO = "${activeLogoDataUrl}";`
+      );
+
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sertifikat-sima-permanen.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast("💾 File HTML permanen berhasil diunduh!");
+    };
+
+    // Modal Konfirmasi Ganti Logo Permanen
     window.openUnlockLogoModal = function () {
       document.getElementById('unlockLogoModal').classList.add('active');
     };
@@ -1137,7 +1176,7 @@
       document.getElementById('logoInput').click();
     };
 
-    // Fungsi Manajemen Modal Konfirmasi Reset Teks
+    // Modal Konfirmasi Reset Teks
     window.openResetModal = function () {
       document.getElementById('resetModal').classList.add('active');
     };
